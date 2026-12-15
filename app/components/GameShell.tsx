@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Pause, Play, RotateCcw, Volume2, VolumeX, Trophy, Loader2 } from 'lucide-react';
+import { ArrowLeft, Pause, Play, RotateCcw, Volume2, VolumeX, Trophy, Loader2, Maximize2, Minimize2, Smartphone } from 'lucide-react';
 import { GameMeta, GAMES } from '@/lib/games/catalog';
 import type { GameStatus } from '@/lib/games/engine';
 import { GAME_COMPONENTS } from './games';
@@ -43,6 +43,85 @@ export default function GameShell({ meta }: { meta: GameMeta }) {
     setStatus((s) => (s === 'playing' ? 'paused' : s === 'paused' ? 'playing' : s));
   }, []);
 
+  // ---------- fullscreen ----------
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [fs, setFs] = useState(false);
+  const [fit, setFit] = useState({ w: 0, h: 0 });
+  const [portrait, setPortrait] = useState(false);
+  const [hudMode, setHudMode] = useState<'top' | 'side' | 'side-wide'>('top');
+  const coarse = useRef(false);
+  const wideGame = meta.aspect > 1.2;
+  useEffect(() => { coarse.current = window.matchMedia('(pointer: coarse)').matches; }, []);
+
+  const enterFs = useCallback(() => {
+    setFs(true);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const el = wrapRef.current as any;
+    try {
+      const req = el?.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : el?.webkitRequestFullscreen?.();
+      Promise.resolve(req).then(() => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        if (wideGame) (screen.orientation as any)?.lock?.('landscape')?.catch?.(() => {});
+      }).catch(() => {});
+    } catch {}
+  }, [wideGame]);
+
+  const exitFs = useCallback(() => {
+    setFs(false);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const d = document as any;
+    try {
+      if (d.fullscreenElement) d.exitFullscreen?.().catch(() => {});
+      else if (d.webkitFullscreenElement) d.webkitExitFullscreen?.();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (screen.orientation as any)?.unlock?.();
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    const on = () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const d = document as any;
+      if (!d.fullscreenElement && !d.webkitFullscreenElement) {
+        setFs(false);
+        setStatus((st) => (st === 'playing' ? 'paused' : st));
+      }
+    };
+    document.addEventListener('fullscreenchange', on);
+    document.addEventListener('webkitfullscreenchange', on);
+    return () => { document.removeEventListener('fullscreenchange', on); document.removeEventListener('webkitfullscreenchange', on); };
+  }, []);
+
+  useEffect(() => {
+    if (!fs) return;
+    const calc = () => {
+      const vw = window.visualViewport?.width ?? window.innerWidth;
+      const vh = window.visualViewport?.height ?? window.innerHeight;
+      const w = Math.floor(Math.min(vw, vh * meta.aspect));
+      const h = Math.floor(w / meta.aspect);
+      setFit({ w, h });
+      setPortrait(vh > vw);
+      // put the buttons in the empty bar above the game, or beside it when the game fills the height
+      setHudMode(vh - h >= 110 || vw - w < 110 ? 'top' : (vw - w) / 2 >= 220 ? 'side-wide' : 'side');
+    };
+    calc();
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('resize', calc);
+    window.addEventListener('orientationchange', calc);
+    window.visualViewport?.addEventListener('resize', calc);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('resize', calc);
+      window.removeEventListener('orientationchange', calc);
+      window.visualViewport?.removeEventListener('resize', calc);
+    };
+  }, [fs, meta.aspect]);
+
+  // On phones and tablets, starting a game goes fullscreen automatically.
+  const play = useCallback(() => { if (coarse.current && !fs) enterFs(); start(); }, [fs, enterFs, start]);
+  const authFromGame = (m: 'login' | 'register') => { if (fs) exitFs(); openAuth(m); };
+
   const submit = useCallback(async (f: { score: number; stats?: Record<string, number> }) => {
     setSave({ kind: 'saving' });
     try {
@@ -75,14 +154,15 @@ export default function GameShell({ meta }: { meta: GameMeta }) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
-      if (status === 'ready' && (e.code === 'Enter' || e.code === 'Space')) { e.preventDefault(); start(); }
+      if (e.code === 'KeyF' && !e.repeat) { e.preventDefault(); if (fs) exitFs(); else enterFs(); }
+      else if (status === 'ready' && (e.code === 'Enter' || e.code === 'Space')) { e.preventDefault(); start(); }
       else if (status === 'over' && e.code === 'Enter') { e.preventDefault(); start(); }
       else if ((status === 'playing' || status === 'paused') && (e.code === 'KeyP' || e.code === 'Escape')) { e.preventDefault(); togglePause(); }
       else if (status === 'paused' && e.code === 'Space') { e.preventDefault(); togglePause(); }
     };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
-  }, [status, start, togglePause]);
+  }, [status, start, togglePause, fs, enterFs, exitFs]);
 
   // pause when the tab is hidden
   useEffect(() => {
@@ -119,6 +199,9 @@ export default function GameShell({ meta }: { meta: GameMeta }) {
           <button onClick={toggleMute} className="grid h-11 w-11 place-items-center rounded-full border border-line hover:border-cream/40" aria-label={muted ? 'Turn sound on' : 'Turn sound off'}>
             {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
           </button>
+          <button onClick={enterFs} className="grid h-11 w-11 place-items-center rounded-full border border-line hover:border-cream/40" aria-label="Play fullscreen" title="Fullscreen (F)">
+            <Maximize2 className="h-4 w-4" />
+          </button>
           {(status === 'playing' || status === 'paused') && (
             <>
               <button onClick={togglePause} className="grid h-11 w-11 place-items-center rounded-full border border-line hover:border-cream/40" aria-label={status === 'paused' ? 'Resume' : 'Pause'}>
@@ -134,20 +217,49 @@ export default function GameShell({ meta }: { meta: GameMeta }) {
 
       <div className={`grid gap-8 ${wide ? '' : 'lg:grid-cols-[minmax(0,1fr)_320px]'}`}>
         <div
-          className="cabinet w-full mx-auto self-start"
-          style={{ boxShadow: `inset 0 1px 0 rgba(255,255,255,0.12), 0 40px 90px -40px ${meta.color}66`, maxWidth: wide ? "100%" : `max(340px, calc((100vh - 250px) * ${meta.aspect} + 28px))` }}
+          ref={wrapRef}
+          className={fs ? 'fs-wrap' : 'cabinet w-full mx-auto self-start'}
+          style={fs ? { background: `radial-gradient(ellipse at center, ${meta.colorSoft} 0%, #07050f 75%)` } : { boxShadow: `inset 0 1px 0 rgba(255,255,255,0.12), 0 40px 90px -40px ${meta.color}66`, maxWidth: wide ? '100%' : `max(340px, calc((100vh - 250px) * ${meta.aspect} + 28px))` }}
         >
-          <div ref={stageRef} tabIndex={-1} className="cabinet-screen">
+          <div ref={stageRef} tabIndex={-1} className={fs ? 'fs-screen' : 'cabinet-screen'} style={fs ? { width: fit.w || undefined, height: fit.h || undefined } : undefined}>
             <Game status={status} runId={runId} onScore={setScore} onGameOver={onGameOver} />
 
+            {fs && (
+              <div className={`fs-hud ${hudMode === 'top' ? '' : hudMode === 'side' ? 'side' : 'side wide'}`}>
+                <div className="fs-pill">
+                  <span className="font-display font-bold" style={{ color: meta.color }}>{meta.title}</span>
+                  <span className="font-display font-bold tabular-nums">{score.toLocaleString()}</span>
+                </div>
+                <div className="fs-btns">
+                  <button onClick={toggleMute} className="fs-btn" aria-label={muted ? 'Turn sound on' : 'Turn sound off'}>
+                    {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                  </button>
+                  {(status === 'playing' || status === 'paused') && (
+                    <button onClick={togglePause} className="fs-btn" aria-label={status === 'paused' ? 'Resume' : 'Pause'}>
+                      {status === 'paused' ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+                    </button>
+                  )}
+                  <button onClick={exitFs} className="fs-btn" aria-label="Exit fullscreen">
+                    <Minimize2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+            {fs && wideGame && portrait && (
+              <div className="fs-rotate"><Smartphone className="h-4 w-4 rotate-90" /> Turn your phone sideways for a bigger view</div>
+            )}
+
             {status !== 'playing' && (
-              <div className="absolute inset-0 z-10 grid place-items-center bg-[#0d0920]/70 backdrop-blur-[3px] p-6 text-center">
+              <div className="absolute inset-0 z-10 grid place-items-center overflow-y-auto bg-[#0d0920]/70 backdrop-blur-[3px] p-6 text-center">
                 {status === 'ready' && (
                   <div className="rise max-w-sm">
                     <p className="font-display text-3xl sm:text-4xl font-bold" style={{ color: meta.color }}>{meta.title}</p>
                     <p className="mt-3 text-muted hidden sm:block">{meta.description}</p>
-                    <button onClick={start} className="btn-arcade mt-7" autoFocus><Play className="h-4 w-4 fill-current" /> Start game</button>
-                    <p className="mt-4 text-xs text-muted/80 hidden sm:block">or press <span className="kbd">Enter</span></p>
+                    <div className="mt-7 flex flex-wrap justify-center gap-3">
+                      <button onClick={play} className="btn-arcade" autoFocus><Play className="h-4 w-4 fill-current" /> Start game</button>
+                      {!fs && <button onClick={() => { enterFs(); start(); }} className="btn-ghost !py-[0.9rem]"><Maximize2 className="h-4 w-4" /> Play fullscreen</button>}
+                    </div>
+                    <p className="mt-4 text-xs text-muted/80 hidden sm:block">or press <span className="kbd">Enter</span> · <span className="kbd">F</span> for fullscreen</p>
                     <p className="mt-4 text-xs text-muted/80 sm:hidden">{meta.touch}</p>
                   </div>
                 )}
@@ -170,8 +282,8 @@ export default function GameShell({ meta }: { meta: GameMeta }) {
                         <>
                           <p className="text-muted">Log in to put this score on the leaderboard.</p>
                           <div className="mt-3 flex gap-2 justify-center">
-                            <button className="btn-ghost" onClick={() => openAuth('login')}>Log in</button>
-                            <button className="btn-ghost" onClick={() => openAuth('register')}>Create account</button>
+                            <button className="btn-ghost" onClick={() => authFromGame('login')}>Log in</button>
+                            <button className="btn-ghost" onClick={() => authFromGame('register')}>Create account</button>
                           </div>
                         </>
                       )}
@@ -187,7 +299,7 @@ export default function GameShell({ meta }: { meta: GameMeta }) {
                       )}
                       {final.score === 0 && <p className="text-muted">No points this time. One more go?</p>}
                     </div>
-                    <button onClick={start} className="btn-arcade mt-6"><RotateCcw className="h-4 w-4" /> Play again</button>
+                    <button onClick={play} className="btn-arcade mt-6"><RotateCcw className="h-4 w-4" /> Play again</button>
                   </div>
                 )}
               </div>

@@ -91,3 +91,45 @@ body {
 ::selection { background: var(--sun); color: #241a05; }
 .cabinet-screen:focus, .cabinet-screen:focus-visible { outline: none; }
 @media (max-height: 560px) { .cabinet { max-width: 100% !important; } }
+
+/* Fullscreen play */
+.fs-wrap {
+  position: fixed; inset: 0; z-index: 70; background: #000;
+  display: flex; align-items: center; justify-content: center;
+  width: 100vw; height: 100vh; height: 100dvh;
+}
+.fs-wrap:fullscreen { width: 100vw; height: 100vh; }
+.fs-screen { position: static; overflow: hidden; }
+.fs-screen .game-canvas { width: 100%; height: 100%; }
+.fs-hud {
+  position: absolute; z-index: 20; top: 0; left: 0; right: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  padding: max(0.6rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) 0.6rem max(0.75rem, env(safe-area-inset-left));
+  pointer-events: none;
+}
+.fs-hud > * { pointer-events: auto; }
+.fs-pill {
+  display: inline-flex; align-items: center; gap: 0.75rem; font-size: 0.85rem;
+  padding: 0.45rem 0.9rem; border-radius: 999px; background: rgba(10, 6, 24, 0.55); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.fs-btn {
+  display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; color: #fff;
+  background: rgba(10, 6, 24, 0.55); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.12);
+}
+.fs-btn:hover { background: rgba(40, 30, 70, 0.75); }
+.fs-rotate {
+  position: absolute; z-index: 20; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap;
+  padding: 0.5rem 0.9rem; border-radius: 999px; font-size: 0.8rem; color: #fff;
+  background: rgba(10, 6, 24, 0.7); border: 1px solid rgba(255,255,255,0.12);
+}
+.fs-screen:focus, .fs-screen:focus-visible { outline: none; }
+.fs-screen { box-shadow: 0 0 80px rgba(0,0,0,0.6); }
+.fs-btns { display: flex; gap: 0.5rem; }
+.fs-hud.side { top: 50%; left: auto; right: 0; transform: translateY(-50%); flex-direction: column; padding: 0 max(0.75rem, env(safe-area-inset-right)) 0 0; }
+.fs-hud.side .fs-pill { display: none; }
+.fs-hud.side .fs-btns { flex-direction: column; }
+.fs-hud.side.wide { gap: 1rem; align-items: flex-end; padding-right: max(1.25rem, env(safe-area-inset-right)); }
+.fs-hud.side.wide .fs-pill { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 0.1rem; border-radius: 18px; padding: 0.7rem 1rem; font-size: 1rem; }
+.fs-hud.side.wide .fs-btns { flex-direction: row; }

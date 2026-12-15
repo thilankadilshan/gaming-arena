@@ -7,6 +7,9 @@ Next.js 14 (App Router) · Tailwind · Prisma + PostgreSQL · Docker.
 
 | Game | Genre | Controls |
 | --- | --- | --- |
+| Night Circuit | Racing | ← → steer, ↓ brake (auto-accelerates); hold left/right side on touch |
+| Highway Rush | Racing | ← → steer, ↑ / Space nitro, ↓ brake; drag on touch |
+| Egg to Heaven | Arcade | Space / ↑ / tap to jump |
 | Serpent | Arcade | Arrows / WASD, swipe on mobile |
 | Stackfall | Puzzle | ← → move, ↑ rotate, Space hard drop, C hold |
 | Brickstorm | Action | Mouse or ← →, Space / click to launch and fire lasers |
@@ -14,6 +17,8 @@ Next.js 14 (App Router) · Tailwind · Prisma + PostgreSQL · Docker.
 | 2048 | Puzzle | Arrows / WASD, U to undo |
 | Neon Runner | Action | Space / ↑ jump (twice for double), ↓ slide |
 | Hyper Pong | Sports | Mouse or W/S / ↑ ↓ |
+
+Every game has a fullscreen mode (button, or press F). On phones and tablets, starting a game goes fullscreen automatically.
 
 All games are drawn on `<canvas>` with no image or sound files: graphics and sound effects are generated in code.
 Every game also has a self-playing demo mode (`<Game demo />`), used by the live reel in the homepage hero.
@@ -25,7 +30,7 @@ app/
   page.tsx                  homepage (hero reel, game library, leaderboard)
   games/[id]/page.tsx       one route per game, rendered inside GameShell
   components/GameShell.tsx  score/best HUD, start/pause/game-over overlays, score saving
-  components/games/*.tsx    the seven games
+  components/games/*.tsx    the games
   api/scores/route.ts       GET best score per player, POST a finished run
 lib/games/
   catalog.ts                game list: titles, colours, controls, score ceilings

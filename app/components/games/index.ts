@@ -11,4 +11,7 @@ export const GAME_COMPONENTS: Record<GameId, ComponentType<GameProps>> = {
   'merge-2048': dynamic(() => import('./Merge2048'), { ssr: false }),
   'neon-runner': dynamic(() => import('./NeonRunner'), { ssr: false }),
   'hyper-pong': dynamic(() => import('./HyperPong'), { ssr: false }),
+  'highway-rush': dynamic(() => import('./HighwayRush'), { ssr: false }),
+  'night-circuit': dynamic(() => import('./NightCircuit'), { ssr: false }),
+  'egg-to-heaven': dynamic(() => import('./EggToHeaven'), { ssr: false }),
 };
