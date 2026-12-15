@@ -8,7 +8,7 @@ import { GAMES } from '@/lib/games/catalog';
 
 export const metadata: Metadata = {
   title: 'Gaming Arena — free arcade games in your browser',
-  description: 'Seven free arcade games that run in your browser: Serpent, Stackfall, Brickstorm, Starfall Raid, 2048, Neon Runner and Hyper Pong. No downloads, global leaderboards.',
+  description: 'Ten free arcade games that run in your browser, including Night Circuit, Highway Rush, Egg to Heaven, Serpent, Stackfall and Starfall Raid. Play fullscreen on phone or PC, with global leaderboards.',
   openGraph: { images: ['/covers/starfall.jpg'] },
 };
 

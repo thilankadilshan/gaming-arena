@@ -6,7 +6,7 @@ import { Play } from 'lucide-react';
 import { GAMES } from '@/lib/games/catalog';
 import { GAME_COMPONENTS } from './games';
 
-const REEL = ['starfall', 'snake', 'neon-runner', 'stackfall', 'brickstorm', 'hyper-pong', 'merge-2048'] as const;
+const REEL = ['night-circuit', 'starfall', 'egg-to-heaven', 'snake', 'highway-rush', 'neon-runner', 'stackfall', 'brickstorm', 'hyper-pong', 'merge-2048'] as const;
 const HOLD_MS = 9000;
 
 export default function HeroSection() {
@@ -33,7 +33,7 @@ export default function HeroSection() {
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8 pt-12 pb-16 lg:pt-20 lg:pb-24 grid gap-12 lg:grid-cols-[1fr_1.05fr] items-center">
         <div className="rise">
           <h1 className="font-display font-bold tracking-[-0.03em] leading-[0.95] text-[clamp(2.75rem,7vw,5.6rem)]">
-            Seven arcade games. Nothing to install.
+            Ten arcade games. Nothing to install.
           </h1>
           <p className="mt-6 max-w-[34rem] text-lg text-muted">
             Pick a game and you’re playing in a second — keyboard, mouse or touch. Log in and your best runs go on the leaderboard.

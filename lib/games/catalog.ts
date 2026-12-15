@@ -5,12 +5,15 @@ export type GameId =
   | 'starfall'
   | 'merge-2048'
   | 'neon-runner'
-  | 'hyper-pong';
+  | 'hyper-pong'
+  | 'highway-rush'
+  | 'night-circuit'
+  | 'egg-to-heaven';
 
 export interface GameMeta {
   id: GameId;
   title: string;
-  genre: 'Arcade' | 'Puzzle' | 'Shooter' | 'Action' | 'Sports';
+  genre: 'Arcade' | 'Puzzle' | 'Shooter' | 'Action' | 'Sports' | 'Racing';
   tagline: string;
   description: string;
   color: string; // signature hue
@@ -20,25 +23,64 @@ export interface GameMeta {
   maxScore: number; // anti-cheat ceiling for a single run
   aspect: number; // width / height of the play field
   scoreLabel?: string;
+  isNew?: boolean;
 }
 
 export const GAMES: GameMeta[] = [
   {
-    id: 'snake',
-    title: 'Serpent',
-    genre: 'Arcade',
-    tagline: 'Eat, grow, don’t bite yourself.',
+    id: 'night-circuit',
+    title: 'Night Circuit',
+    genre: 'Racing',
+    tagline: 'Race the clock through a city at night.',
     description:
-      'The classic snake, done properly. Smooth movement, golden fruit that vanishes if you are slow, and a speed curve that keeps climbing.',
-    color: '#39E6A1',
-    colorSoft: '#123B33',
+      'A 3D road racer through hills, curves and traffic. Reach each checkpoint before the timer runs out, and overtake cars for bonus points.',
+    color: '#FF2E63',
+    colorSoft: '#3A0C1C',
     controls: [
-      { keys: 'Arrows / WASD', action: 'Steer' },
-      { keys: 'P / Esc', action: 'Pause' },
+      { keys: '← → / A D', action: 'Steer' },
+      { keys: '↓ / S', action: 'Brake' },
     ],
-    touch: 'Swipe to steer',
-    maxScore: 100000,
-    aspect: 1,
+    touch: 'Hold the left or right side of the screen to steer',
+    maxScore: 2000000,
+    isNew: true,
+    aspect: 16 / 9,
+  },
+  {
+    id: 'egg-to-heaven',
+    title: 'Egg to Heaven',
+    genre: 'Arcade',
+    tagline: 'Jump nest to nest, all the way up.',
+    description:
+      'One-tap egg jumping. Time each hop into the moving nest above and climb from the farm, through the clouds and the stars, all the way to the gates of heaven.',
+    color: '#FFE27A',
+    colorSoft: '#3F3714',
+    controls: [
+      { keys: 'Space / ↑ / Click', action: 'Jump' },
+    ],
+    touch: 'Tap anywhere to jump',
+    maxScore: 1000000,
+    isNew: true,
+    aspect: 420 / 720,
+    scoreLabel: 'Score',
+  },
+  {
+    id: 'highway-rush',
+    title: 'Highway Rush',
+    genre: 'Racing',
+    tagline: 'Weave through traffic at full speed.',
+    description:
+      'Top-down highway racing. Dodge cars, vans and trucks, grab coins, scrape past traffic for near-miss bonuses and burn nitro when the road opens up.',
+    color: '#FFB020',
+    colorSoft: '#3D2A08',
+    controls: [
+      { keys: '← → / A D', action: 'Steer' },
+      { keys: '↑ / Space', action: 'Nitro' },
+      { keys: '↓ / S', action: 'Brake' },
+    ],
+    touch: 'Drag to steer, hold the top of the screen for nitro',
+    maxScore: 2000000,
+    isNew: true,
+    aspect: 0.6,
   },
   {
     id: 'stackfall',
@@ -61,23 +103,6 @@ export const GAMES: GameMeta[] = [
     aspect: 0.8,
   },
   {
-    id: 'brickstorm',
-    title: 'Brickstorm',
-    genre: 'Action',
-    tagline: 'Break every brick. Catch the power-ups.',
-    description:
-      'Paddle-and-ball brick breaker with hand-built levels, multiball, wide paddle, laser power-ups and armoured bricks.',
-    color: '#FF8A3D',
-    colorSoft: '#45240F',
-    controls: [
-      { keys: 'Mouse / ← →', action: 'Move paddle' },
-      { keys: 'Space / Click', action: 'Launch / fire' },
-    ],
-    touch: 'Drag to move, tap to launch',
-    maxScore: 500000,
-    aspect: 0.75,
-  },
-  {
     id: 'starfall',
     title: 'Starfall Raid',
     genre: 'Shooter',
@@ -96,6 +121,23 @@ export const GAMES: GameMeta[] = [
     aspect: 0.66,
   },
   {
+    id: 'brickstorm',
+    title: 'Brickstorm',
+    genre: 'Action',
+    tagline: 'Break every brick. Catch the power-ups.',
+    description:
+      'Paddle-and-ball brick breaker with hand-built levels, multiball, wide paddle, laser power-ups and armoured bricks.',
+    color: '#FF8A3D',
+    colorSoft: '#45240F',
+    controls: [
+      { keys: 'Mouse / ← →', action: 'Move paddle' },
+      { keys: 'Space / Click', action: 'Launch / fire' },
+    ],
+    touch: 'Drag to move, tap to launch',
+    maxScore: 500000,
+    aspect: 0.75,
+  },
+  {
     id: 'merge-2048',
     title: '2048',
     genre: 'Puzzle',
@@ -110,6 +152,23 @@ export const GAMES: GameMeta[] = [
     ],
     touch: 'Swipe to slide',
     maxScore: 4000000,
+    aspect: 1,
+  },
+  {
+    id: 'snake',
+    title: 'Serpent',
+    genre: 'Arcade',
+    tagline: 'Eat, grow, don’t bite yourself.',
+    description:
+      'The classic snake, done properly. Smooth movement, golden fruit that vanishes if you are slow, and a speed curve that keeps climbing.',
+    color: '#39E6A1',
+    colorSoft: '#123B33',
+    controls: [
+      { keys: 'Arrows / WASD', action: 'Steer' },
+      { keys: 'P / Esc', action: 'Pause' },
+    ],
+    touch: 'Swipe to steer',
+    maxScore: 100000,
     aspect: 1,
   },
   {

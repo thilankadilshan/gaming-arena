@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { GAMES, GameMeta } from '@/lib/games/catalog';
 
-const GENRES = ['All', 'Arcade', 'Puzzle', 'Action', 'Shooter', 'Sports'] as const;
+const GENRES = ['All', 'Racing', 'Arcade', 'Puzzle', 'Action', 'Shooter', 'Sports'] as const;
 
 function Tile({ g, featured, wide }: { g: GameMeta; featured?: boolean; wide?: boolean }) {
   return (
@@ -17,7 +17,10 @@ function Tile({ g, featured, wide }: { g: GameMeta; featured?: boolean; wide?: b
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`/covers/${g.id}.jpg`} alt={`${g.title} gameplay`} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink-2 via-transparent to-transparent" />
-        <span className="absolute left-4 top-4 rounded-full bg-black/55 backdrop-blur px-3 py-1 text-xs font-semibold text-white">{g.genre}</span>
+        <span className="absolute left-4 top-4 flex gap-2">
+          <span className="rounded-full bg-black/55 backdrop-blur px-3 py-1 text-xs font-semibold text-white">{g.genre}</span>
+          {g.isNew && <span className="rounded-full px-3 py-1 text-xs font-bold text-ink" style={{ background: g.color }}>New</span>}
+        </span>
       </div>
       <div className="relative p-5 sm:p-6">
         <div className="flex items-end justify-between gap-4">
@@ -63,7 +66,7 @@ export default function GameLibrary() {
         </div>
       </div>
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 md:auto-rows-fr grid-flow-row-dense">
-        {list.map((g, i) => <Tile key={g.id} g={g} featured={genre === 'All' && i === 0} wide={genre === 'All' && g.aspect > 1.2} />)}
+        {list.map((g, i) => <Tile key={g.id} g={g} featured={genre === 'All' && i === 0} wide={genre === 'All' && i > 0 && (g.aspect > 1.2 || g.id === 'snake')} />)}
       </div>
     </section>
   );

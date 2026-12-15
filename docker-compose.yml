@@ -1,3 +1,4 @@
+name: gaming_arena
 
 services:
   db:
