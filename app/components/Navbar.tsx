@@ -69,25 +69,25 @@ export default function Navbar() {
             )}
           </div>
 
-          <button onClick={() => setMenu(!menu)} className="md:hidden p-2 text-cream" aria-label={menu ? 'Close menu' : 'Open menu'}>
+          <button onClick={() => setMenu(!menu)} className="md:hidden grid h-11 w-11 -mr-2 place-items-center text-cream" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu}>
             {menu ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
         </div>
 
         {menu && (
           <div className="md:hidden border-t border-line bg-ink-2 px-5 py-5 space-y-4">
-            <Link href="/#games" onClick={() => setMenu(false)} className="block font-display text-lg">Games</Link>
-            <Link href="/#leaderboard" onClick={() => setMenu(false)} className="block font-display text-lg">Leaderboard</Link>
+            <Link href="/#games" onClick={() => setMenu(false)} className="block py-2 font-display text-lg">Games</Link>
+            <Link href="/#leaderboard" onClick={() => setMenu(false)} className="block py-2 font-display text-lg">Leaderboard</Link>
             <div className="pt-4 border-t border-line">
               {user ? (
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold">{user.username}</span>
-                  <button onClick={logout} className="btn-ghost">Log out</button>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-semibold min-w-0 truncate">{user.username}</span>
+                  <button onClick={logout} className="btn-ghost min-h-[44px] shrink-0">Log out</button>
                 </div>
               ) : (
                 <div className="flex gap-3">
-                  <button onClick={() => open('login')} className="btn-ghost flex-1 justify-center">Log in</button>
-                  <button onClick={() => open('register')} className="btn-arcade sm flex-1">Create account</button>
+                  <button onClick={() => open('login')} className="btn-ghost min-h-[44px] flex-1 justify-center">Log in</button>
+                  <button onClick={() => open('register')} className="btn-arcade sm min-h-[44px] flex-1">Create account</button>
                 </div>
               )}
             </div>

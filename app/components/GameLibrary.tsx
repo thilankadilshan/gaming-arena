@@ -22,10 +22,10 @@ function Tile({ g, featured, wide }: { g: GameMeta; featured?: boolean; wide?: b
           {g.isNew && <span className="rounded-full px-3 py-1 text-xs font-bold text-ink" style={{ background: g.color }}>New</span>}
         </span>
       </div>
-      <div className="relative p-5 sm:p-6">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <h3 className={`font-display font-bold tracking-tight ${featured ? 'text-3xl sm:text-4xl' : 'text-xl'}`} style={{ color: g.color }}>{g.title}</h3>
+      <div className="relative p-4 sm:p-6">
+        <div className="flex items-end justify-between gap-3 sm:gap-4">
+          <div className="min-w-0">
+            <h3 className={`font-display font-bold tracking-tight ${featured ? 'text-2xl sm:text-4xl' : 'text-xl'}`} style={{ color: g.color }}>{g.title}</h3>
             <p className={`mt-1.5 text-muted ${featured ? 'text-base max-w-md' : 'text-sm'}`}>{featured ? g.description : g.tagline}</p>
           </div>
           <span
@@ -45,27 +45,27 @@ export default function GameLibrary() {
   const [genre, setGenre] = useState<(typeof GENRES)[number]>('All');
   const list = GAMES.filter((g) => genre === 'All' || g.genre === genre);
   return (
-    <section id="games" className="mx-auto max-w-7xl px-5 sm:px-8 pt-20 scroll-mt-20">
-      <div className="flex flex-wrap items-end justify-between gap-6 mb-8">
-        <div>
+    <section id="games" className="mx-auto max-w-7xl px-5 sm:px-8 pt-14 sm:pt-20 scroll-mt-20">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 mb-8">
+        <div className="min-w-0">
           <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">The games</h2>
           <p className="mt-2 text-muted">All free, all in the browser. Your best score is kept on this device even without an account.</p>
         </div>
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter by genre">
+        <div className="flex gap-2 max-w-full overflow-x-auto pb-1 sm:pb-0 sm:flex-wrap sm:overflow-visible [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Filter by genre">
           {GENRES.map((x) => (
             <button
               key={x}
               role="tab"
               aria-selected={genre === x}
               onClick={() => setGenre(x)}
-              className={`rounded-full px-4 py-2 text-sm font-semibold border transition-colors ${genre === x ? 'bg-cream text-ink border-cream' : 'border-line text-muted hover:text-cream'}`}
+              className={`shrink-0 inline-flex items-center min-h-[44px] rounded-full px-4 py-2 text-sm font-semibold border transition-colors ${genre === x ? 'bg-cream text-ink border-cream' : 'border-line text-muted hover:text-cream'}`}
             >
               {x}
             </button>
           ))}
         </div>
       </div>
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 md:auto-rows-fr grid-flow-row-dense">
+      <div className="grid gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-4 md:auto-rows-fr grid-flow-row-dense">
         {list.map((g, i) => <Tile key={g.id} g={g} featured={genre === 'All' && i === 0} wide={genre === 'All' && i > 0 && (g.aspect > 1.2 || g.id === 'snake')} />)}
       </div>
     </section>

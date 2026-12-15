@@ -187,14 +187,14 @@ export default function GameShell({ meta }: { meta: GameMeta }) {
             <p className="text-sm text-muted truncate">{meta.tagline}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="rounded-2xl border border-line px-4 py-2 text-right min-w-[92px]">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div className="rounded-2xl border border-line px-3 py-2 sm:px-4 text-right min-w-[76px] sm:min-w-[92px]">
             <div className="text-[11px] text-muted">Score</div>
-            <div className="font-display text-lg font-bold tabular-nums leading-tight" style={{ color: meta.color }} aria-live="polite">{score.toLocaleString()}</div>
+            <div className="font-display text-base sm:text-lg font-bold tabular-nums leading-tight" style={{ color: meta.color }} aria-live="polite">{score.toLocaleString()}</div>
           </div>
-          <div className="rounded-2xl border border-line px-4 py-2 text-right min-w-[92px]">
+          <div className="rounded-2xl border border-line px-3 py-2 sm:px-4 text-right min-w-[76px] sm:min-w-[92px]">
             <div className="text-[11px] text-muted">Your best</div>
-            <div className="font-display text-lg font-bold tabular-nums leading-tight">{best.toLocaleString()}</div>
+            <div className="font-display text-base sm:text-lg font-bold tabular-nums leading-tight">{best.toLocaleString()}</div>
           </div>
           <button onClick={toggleMute} className="grid h-11 w-11 place-items-center rounded-full border border-line hover:border-cream/40" aria-label={muted ? 'Turn sound on' : 'Turn sound off'}>
             {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
@@ -266,7 +266,7 @@ export default function GameShell({ meta }: { meta: GameMeta }) {
                 {status === 'paused' && (
                   <div className="rise">
                     <p className="font-display text-3xl font-bold">Paused</p>
-                    <div className="mt-6 flex gap-3 justify-center">
+                    <div className="mt-6 flex flex-wrap gap-3 justify-center">
                       <button onClick={togglePause} className="btn-arcade"><Play className="h-4 w-4 fill-current" /> Resume</button>
                       <button onClick={start} className="btn-ghost"><RotateCcw className="h-4 w-4" /> Restart</button>
                     </div>
