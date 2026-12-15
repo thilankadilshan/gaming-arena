@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   openGraph: { images: ['/covers/starfall.jpg'] },
 };
 
-export const viewport: Viewport = { themeColor: '#120d24' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#120d24' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -21,7 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="relative flex min-h-screen flex-col">
           <Navbar />
           <main className="flex-1">{children}</main>
-          <footer className="border-t border-line mt-24">
+          <footer className="border-t border-line mt-16 sm:mt-24">
             <div className="mx-auto max-w-7xl px-5 sm:px-8 py-12 grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
               <div>
                 <Link href="/" className="font-display text-xl font-bold">Gaming Arena</Link>

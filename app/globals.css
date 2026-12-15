@@ -90,6 +90,12 @@ body {
 ::-webkit-scrollbar-thumb { background: #2f2554; border-radius: 6px; }
 ::selection { background: var(--sun); color: #241a05; }
 .cabinet-screen:focus, .cabinet-screen:focus-visible { outline: none; }
+/* Hero demo is autoplay only — let a vertical swipe starting on it scroll the page */
+.hero-demo .game-canvas { touch-action: pan-y !important; }
+@media (max-width: 640px) {
+  .cabinet { padding: 10px; border-radius: 22px; }
+  .cabinet-screen { border-radius: 12px; }
+}
 @media (max-height: 560px) { .cabinet { max-width: 100% !important; } }
 
 /* Fullscreen play */

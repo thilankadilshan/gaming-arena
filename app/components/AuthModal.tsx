@@ -49,15 +49,15 @@ export default function AuthModal({ isOpen, onClose, defaultMode = 'login', onSu
     }
   };
 
-  const input = 'w-full rounded-xl border border-line bg-ink px-4 py-3 text-sm text-cream placeholder:text-muted/50 focus:border-sun focus:outline-none';
+  const input = 'w-full rounded-xl border border-line bg-ink px-4 py-3 text-base sm:text-sm text-cream placeholder:text-muted/50 focus:border-sun focus:outline-none';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onMouseDown={onClose}>
-      <div role="dialog" aria-modal="true" aria-labelledby="auth-title" className="relative w-full max-w-sm rounded-3xl border border-line bg-ink-2 p-7 shadow-2xl rise" onMouseDown={(e) => e.stopPropagation()}>
-        <button onClick={onClose} className="absolute right-5 top-5 text-muted hover:text-cream" aria-label="Close">
+      <div role="dialog" aria-modal="true" aria-labelledby="auth-title" className="relative w-full max-w-sm max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl border border-line bg-ink-2 p-5 min-[420px]:p-7 shadow-2xl rise" onMouseDown={(e) => e.stopPropagation()}>
+        <button onClick={onClose} className="absolute right-3 top-3 sm:right-5 sm:top-5 grid h-11 w-11 place-items-center -mr-1 text-muted hover:text-cream" aria-label="Close">
           <X className="h-5 w-5" />
         </button>
-        <h2 id="auth-title" className="font-display text-2xl font-bold">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h2>
+        <h2 id="auth-title" className="font-display text-xl min-[420px]:text-2xl font-bold pr-10">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h2>
         <p className="mt-1.5 text-sm text-muted">{mode === 'login' ? 'Log in to save scores to the leaderboard.' : 'Pick a username. No email needed.'}</p>
 
         {error && (
