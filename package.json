@@ -12,6 +12,8 @@
     "prisma:push": "prisma db push"
   },
   "dependencies": {
+    "@fontsource-variable/onest": "^5.3.2",
+    "@fontsource-variable/unbounded": "^5.3.1",
     "@prisma/client": "^5.20.0",
     "@react-three/drei": "^9.102.6",
     "@react-three/fiber": "^8.16.8",

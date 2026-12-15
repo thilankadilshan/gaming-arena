@@ -1,159 +1,93 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Gamepad2, Trophy, User, LogOut, LogIn, Menu, X } from 'lucide-react';
+import { Menu, X, LogOut } from 'lucide-react';
 import AuthModal from './AuthModal';
+import { announceUser, useUser } from '@/lib/useUser';
+
+function Logo() {
+  return (
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+      <rect x="1" y="1" width="32" height="32" rx="10" fill="#ffc845" />
+      <rect x="7" y="13" width="20" height="11" rx="5.5" fill="#241a05" />
+      <circle cx="12.5" cy="18.5" r="2" fill="#ffc845" />
+      <circle cx="21.5" cy="17" r="1.4" fill="#ff4f8b" />
+      <circle cx="24" cy="19.6" r="1.4" fill="#4de8f0" />
+      <rect x="15" y="8" width="4" height="6" rx="2" fill="#241a05" />
+    </svg>
+  );
+}
 
 export default function Navbar() {
-  const [currentUser, setCurrentUser] = useState<{ id: string; username: string } | null>(null);
-  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const { user } = useUser();
+  const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menu, setMenu] = useState(false);
 
   useEffect(() => {
-    fetch('/api/auth/me')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.user) setCurrentUser(data.user);
-      })
-      .catch(() => {});
+    const on = (e: Event) => { setAuthMode((e as CustomEvent).detail || 'login'); setAuthOpen(true); };
+    window.addEventListener('ga-open-auth', on);
+    return () => window.removeEventListener('ga-open-auth', on);
   }, []);
 
-  const handleLogout = async () => {
+  const logout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
-    setCurrentUser(null);
-    window.location.reload();
+    announceUser(null);
+    setMenu(false);
   };
-
-  const openAuth = (mode: 'login' | 'register') => {
-    setAuthMode(mode);
-    setAuthModalOpen(true);
-    setMobileMenuOpen(false);
-  };
+  const open = (m: 'login' | 'register') => { setAuthMode(m); setAuthOpen(true); setMenu(false); };
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-slate-800 bg-[#0e111a]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-          {/* Brand Logo */}
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 transition-all group-hover:bg-emerald-500/20">
-              <Gamepad2 className="h-5 w-5" />
-            </div>
-            <div>
-              <span className="text-base font-bold tracking-tight text-white">
-                Gaming<span className="text-emerald-400">Arena</span>
-              </span>
-            </div>
+      <header className="sticky top-0 z-40 w-full border-b border-line bg-ink/80 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 sm:px-8 h-16">
+          <Link href="/" className="flex items-center gap-3" aria-label="Gaming Arena home">
+            <Logo />
+            <span className="font-display text-[1.05rem] font-bold tracking-tight">Gaming Arena</span>
           </Link>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-6">
-            <Link
-              href="/#games"
-              className="flex items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-white transition-colors"
-            >
-              <Gamepad2 className="h-4 w-4 text-slate-400" />
-              Games
-            </Link>
-            <Link
-              href="/#leaderboard"
-              className="flex items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-amber-400 transition-colors"
-            >
-              <Trophy className="h-4 w-4 text-amber-400" />
-              Leaderboard
-            </Link>
+          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-muted">
+            <Link href="/#games" className="hover:text-cream transition-colors">Games</Link>
+            <Link href="/#leaderboard" className="hover:text-cream transition-colors">Leaderboard</Link>
           </nav>
 
-          {/* User Auth Section */}
           <div className="hidden md:flex items-center gap-3">
-            {currentUser ? (
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/60 px-3 py-1.5 text-xs text-slate-300">
-                  <User className="h-3.5 w-3.5 text-emerald-400" />
-                  <span className="font-medium text-white">{currentUser.username}</span>
-                </div>
-                <button
-                  onClick={handleLogout}
-                  className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/40 px-3 py-1.5 text-xs font-medium text-slate-400 hover:border-red-500/40 hover:text-red-400 transition-all"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  Logout
-                </button>
-              </div>
+            {user ? (
+              <>
+                <span className="flex items-center gap-2 text-sm">
+                  <span className="grid h-8 w-8 place-items-center rounded-full bg-coral font-display text-xs font-bold text-ink uppercase">{user.username.slice(0, 2)}</span>
+                  <span className="font-semibold">{user.username}</span>
+                </span>
+                <button onClick={logout} className="btn-ghost" aria-label="Log out"><LogOut className="h-4 w-4" /> Log out</button>
+              </>
             ) : (
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => openAuth('login')}
-                  className="rounded-lg border border-slate-700 bg-slate-800/60 px-3.5 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700 hover:text-white transition-all"
-                >
-                  Log In
-                </button>
-                <button
-                  onClick={() => openAuth('register')}
-                  className="rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-semibold text-black hover:bg-emerald-400 transition-all"
-                >
-                  Sign Up
-                </button>
-              </div>
+              <>
+                <button onClick={() => open('login')} className="text-sm font-semibold text-muted hover:text-cream px-2">Log in</button>
+                <button onClick={() => open('register')} className="btn-arcade sm">Create account</button>
+              </>
             )}
           </div>
 
-          {/* Mobile Menu Toggle */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden text-slate-400 hover:text-white"
-          >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          <button onClick={() => setMenu(!menu)} className="md:hidden p-2 text-cream" aria-label={menu ? 'Close menu' : 'Open menu'}>
+            {menu ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
         </div>
 
-        {/* Mobile Dropdown */}
-        {mobileMenuOpen && (
-          <div className="md:hidden border-b border-slate-800 bg-[#121522] px-4 py-4 space-y-3">
-            <Link
-              href="/#games"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block text-sm font-medium text-slate-300 hover:text-white"
-            >
-              Games
-            </Link>
-            <Link
-              href="/#leaderboard"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block text-sm font-medium text-slate-300 hover:text-amber-400"
-            >
-              Leaderboard
-            </Link>
-
-            <div className="pt-2 border-t border-slate-800">
-              {currentUser ? (
+        {menu && (
+          <div className="md:hidden border-t border-line bg-ink-2 px-5 py-5 space-y-4">
+            <Link href="/#games" onClick={() => setMenu(false)} className="block font-display text-lg">Games</Link>
+            <Link href="/#leaderboard" onClick={() => setMenu(false)} className="block font-display text-lg">Leaderboard</Link>
+            <div className="pt-4 border-t border-line">
+              {user ? (
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-emerald-400 font-medium">
-                    {currentUser.username}
-                  </span>
-                  <button
-                    onClick={handleLogout}
-                    className="text-xs text-red-400 hover:underline"
-                  >
-                    Logout
-                  </button>
+                  <span className="font-semibold">{user.username}</span>
+                  <button onClick={logout} className="btn-ghost">Log out</button>
                 </div>
               ) : (
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => openAuth('login')}
-                    className="flex-1 rounded-lg border border-slate-700 py-2 text-xs font-semibold text-slate-200"
-                  >
-                    Log In
-                  </button>
-                  <button
-                    onClick={() => openAuth('register')}
-                    className="flex-1 rounded-lg bg-emerald-500 py-2 text-xs font-semibold text-black"
-                  >
-                    Sign Up
-                  </button>
+                <div className="flex gap-3">
+                  <button onClick={() => open('login')} className="btn-ghost flex-1 justify-center">Log in</button>
+                  <button onClick={() => open('register')} className="btn-arcade sm flex-1">Create account</button>
                 </div>
               )}
             </div>
@@ -161,12 +95,7 @@ export default function Navbar() {
         )}
       </header>
 
-      <AuthModal
-        isOpen={authModalOpen}
-        onClose={() => setAuthModalOpen(false)}
-        defaultMode={authMode}
-        onSuccess={(user) => setCurrentUser(user)}
-      />
+      <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} defaultMode={authMode} key={authMode + String(authOpen)} />
     </>
   );
 }

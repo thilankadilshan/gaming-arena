@@ -1,36 +1,51 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import '@fontsource-variable/unbounded';
+import '@fontsource-variable/onest';
 import './globals.css';
 import Navbar from './components/Navbar';
+import Link from 'next/link';
+import { GAMES } from '@/lib/games/catalog';
 
 export const metadata: Metadata = {
-  title: 'Gaming Arena | Online Web Games',
-  description: 'Play high-performance browser games instantly. Free to play, global leaderboards, zero installation needed.',
+  title: 'Gaming Arena — free arcade games in your browser',
+  description: 'Seven free arcade games that run in your browser: Serpent, Stackfall, Brickstorm, Starfall Raid, 2048, Neon Runner and Hyper Pong. No downloads, global leaderboards.',
+  openGraph: { images: ['/covers/starfall.jpg'] },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const viewport: Viewport = { themeColor: '#120d24' };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark">
-      <body className="bg-[#0b0d14] text-slate-100 min-h-screen antialiased selection:bg-emerald-500 selection:text-black">
+    <html lang="en">
+      <body className="min-h-screen">
         <div className="relative flex min-h-screen flex-col">
           <Navbar />
           <main className="flex-1">{children}</main>
-          <footer className="border-t border-slate-800/80 bg-[#10131d] py-6 text-xs text-slate-500">
-            <div className="mx-auto max-w-7xl px-4 flex flex-col md:flex-row items-center justify-between gap-4">
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                <p>© {new Date().getFullYear()} Gaming Arena. All rights reserved.</p>
+          <footer className="border-t border-line mt-24">
+            <div className="mx-auto max-w-7xl px-5 sm:px-8 py-12 grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
+              <div>
+                <Link href="/" className="font-display text-xl font-bold">Gaming Arena</Link>
+                <p className="mt-3 max-w-sm text-sm text-muted">Free arcade games that run in your browser. Play as a guest, or sign in to keep your best scores on the leaderboard.</p>
               </div>
-              <div className="flex items-center gap-4 text-slate-400">
-                <span className="hover:text-emerald-400 transition-colors cursor-pointer">Instant Play</span>
-                <span>•</span>
-                <span className="hover:text-emerald-400 transition-colors cursor-pointer">Global Leaderboards</span>
-                <span>•</span>
-                <span className="hover:text-emerald-400 transition-colors cursor-pointer">No Installs</span>
+              <div>
+                <p className="text-sm font-semibold text-cream">Games</p>
+                <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-muted">
+                  {GAMES.map((g) => (
+                    <li key={g.id}><Link className="hover:text-cream" href={`/games/${g.id}`}>{g.title}</Link></li>
+                  ))}
+                </ul>
               </div>
+              <div>
+                <p className="text-sm font-semibold text-cream">Site</p>
+                <ul className="mt-3 space-y-2 text-sm text-muted">
+                  <li><Link className="hover:text-cream" href="/#games">All games</Link></li>
+                  <li><Link className="hover:text-cream" href="/#leaderboard">Leaderboard</Link></li>
+                </ul>
+              </div>
+            </div>
+            <div className="mx-auto max-w-7xl px-5 sm:px-8 pb-10 text-xs text-muted/70 flex flex-wrap justify-between gap-2">
+              <span>© {new Date().getFullYear()} Gaming Arena</span>
+              <span>Made by Thilanka Dilshan</span>
             </div>
           </footer>
         </div>
