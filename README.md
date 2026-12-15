@@ -1,121 +1,56 @@
-# 🎮 Gaming Arena — Full-Stack Web Platform & 3D Arcade
+# Gaming Arena
 
-A modern, high-performance web gaming portal featuring a cyberpunk arcade aesthetic, real-time 3D browser games powered by **Three.js** and **React Three Fiber**, zero-asset procedural synthesized audio, guest & registered player leaderboards, and full multi-container **Docker orchestration** with **PostgreSQL 16**.
+Free arcade games that run in the browser, with accounts and a global leaderboard.
+Next.js 14 (App Router) · Tailwind · Prisma + PostgreSQL · Docker.
 
----
+## Games
 
-## 🌟 Features & Highlights
+| Game | Genre | Controls |
+| --- | --- | --- |
+| Serpent | Arcade | Arrows / WASD, swipe on mobile |
+| Stackfall | Puzzle | ← → move, ↑ rotate, Space hard drop, C hold |
+| Brickstorm | Action | Mouse or ← →, Space / click to launch and fire lasers |
+| Starfall Raid | Shooter | Arrows / WASD or drag, Space for a bomb |
+| 2048 | Puzzle | Arrows / WASD, U to undo |
+| Neon Runner | Action | Space / ↑ jump (twice for double), ↓ slide |
+| Hyper Pong | Sports | Mouse or W/S / ↑ ↓ |
 
-- **3D Snake: Evolution Engine**:
-  - Isometric elevated $45^\circ$ third-person camera perspective.
-  - 3D snake head with directional glowing emissive eyes tracking heading.
-  - Trailing metallic/neon PBR body segments with dynamic color graduation.
-  - 3D bobbing and rotating red apples with continuous sine-wave animation.
-  - Periodic bonus golden star that spawns for 10 seconds, spins rapidly, and awards $3\times$ points ($300\text{ pts}$).
-  - Dynamic difficulty curve: Snake speed ramps up every 5 apples consumed.
-  - Memory-safe WebGL lifecycle handling: full geometry, material, and context disposal on unmount to eliminate memory leaks.
-- **Zero-Dependency Procedural Audio Synthesizer**:
-  - Pure Web Audio API synthesis without external `.mp3` or `.wav` audio files.
-  - **Apple Pickup**: FM dual-oscillator bell chime ($587\text{ Hz} \to 880\text{ Hz}$ exponential decay).
-  - **Star Bonus**: 4-note high-frequency arpeggio shimmer ($C6, E6, G6, C7$).
-  - **Game Over**: Sub-bass frequency drop ($160\text{ Hz} \to 28\text{ Hz}$) with noise burst crunch.
-- **Responsive Controls**:
-  - Desktop: Keyboard navigation via `WASD` / Arrow keys, `Spacebar` for Pause / Resume.
-  - Turn queue with $180^\circ$ instant self-collision lockout.
-  - Mobile / Tablet: Touch swipe gestures with deadzone threshold.
-  - On-screen retro virtual D-Pad with haptic feedback (`navigator.vibrate`).
-- **Authentication & PostgreSQL Leaderboard**:
-  - Frictionless guest play: play immediately with zero login requirements.
-  - Post-game score persistence prompt allowing guests to save high scores.
-  - Frictionless signup (username + password only, no email verification needed).
-  - Secure password hashing with `bcryptjs` and stateless JWT session cookies via `jose`.
-  - Anti-cheat validation verifying telemetry score consistency: $\text{score} = (\text{apples} \times 100) + (\text{stars} \times 300)$.
-  - Real-time Top 10 global leaderboard powered by PostgreSQL descending B-Tree indexing.
-- **Zero Host Installation**:
-  - Everything builds and runs inside Docker containers. No Node.js, npm, or PostgreSQL dependencies need to be installed on your host machine.
+All games are drawn on `<canvas>` with no image or sound files: graphics and sound effects are generated in code.
+Every game also has a self-playing demo mode (`<Game demo />`), used by the live reel in the homepage hero.
 
----
+## Project layout
 
-## 🚀 Quick Start (Docker Compose)
-
-The entire platform is containerized and boots with a single command.
-
-### 1. Prerequisites
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and running.
-
-### 2. Launch the Application
-Open a terminal in the project directory (`C:\Users\thila\.gemini\antigravity\scratch\gaming_arena`) and run:
-
-```bash
-docker compose up --build
+```
+app/
+  page.tsx                  homepage (hero reel, game library, leaderboard)
+  games/[id]/page.tsx       one route per game, rendered inside GameShell
+  components/GameShell.tsx  score/best HUD, start/pause/game-over overlays, score saving
+  components/games/*.tsx    the seven games
+  api/scores/route.ts       GET best score per player, POST a finished run
+lib/games/
+  catalog.ts                game list: titles, colours, controls, score ceilings
+  engine.ts                 canvas setup, fixed-step loop, particles, input helpers
+  sfx.ts                    Web Audio sound effects
+public/covers/              cover images (screenshots of each game)
 ```
 
-### 3. Open in Browser
-Once the build completes and the containerized PostgreSQL database is ready, open:
+### Adding a game
+1. Add an entry to `lib/games/catalog.ts`.
+2. Create `app/components/games/YourGame.tsx` implementing `GameProps` (`status`, `runId`, `onScore`, `onGameOver`, `demo`).
+3. Register it in `app/components/games/index.ts` and add `public/covers/<id>.jpg`.
 
-- **Web Portal**: [http://localhost:3000](http://localhost:3000)
-- **Snake 3D Direct Game**: [http://localhost:3000/games/snake-3d](http://localhost:3000/games/snake-3d)
+## Run with Docker
 
-### 4. Stop the Containers
-Press `Ctrl + C` in your terminal, or run:
 ```bash
-docker compose down
+docker compose up -d --build
 ```
-*(To wipe database volumes as well, run `docker compose down -v`)*
+Open http://localhost:3000. The database schema is pushed on container start.
 
----
+## Run locally without Docker
 
-## 🏗️ Architecture & Tech Stack
-
-| Layer | Technology |
-|---|---|
-| **Framework** | Next.js 14+ (App Router, Server & Client Components) |
-| **Language** | TypeScript (Strict mode) |
-| **Styling** | Tailwind CSS + Cyberpunk Dark-Arcade Design System |
-| **3D Engine** | Three.js via `@react-three/fiber` & `@react-three/drei` |
-| **Audio** | Web Audio API (Synthesized procedural oscillators) |
-| **Database** | PostgreSQL 16 (via Docker container) |
-| **ORM** | Prisma 5 with automated schema migrations |
-| **Security** | `bcryptjs` + `jose` (HTTP-only, SameSite=Lax JWT cookies) |
-| **Icons** | Lucide React |
-| **Containerization** | Multi-stage Dockerfile (`base` $\to$ `deps` $\to$ `builder` $\to$ `runner`) |
-
----
-
-## 📡 REST API Reference
-
-### Authentication
-- `POST /api/auth/register`: Create a new player account.
-  ```json
-  { "username": "CyberNinja", "password": "securepassword123" }
-  ```
-- `POST /api/auth/login`: Authenticate and issue secure session cookie.
-  ```json
-  { "username": "CyberNinja", "password": "securepassword123" }
-  ```
-- `GET /api/auth/me`: Check current user session.
-- `POST /api/auth/logout`: Clear session cookie.
-
-### Leaderboard & Scores
-- `GET /api/scores?limit=10&game=snake_3d`: Retrieve top 10 global leaderboard entries.
-- `POST /api/scores`: Save run score (Requires authenticated session).
-  ```json
-  {
-    "score": 1200,
-    "applesEaten": 9,
-    "starsCollected": 1,
-    "gameName": "snake_3d"
-  }
-  ```
-
----
-
-## ☁️ Deploying to Vercel (100% Free Tier)
-
-1. Push this repository to GitHub.
-2. Import the repository into [Vercel](https://vercel.com).
-3. Connect a free-tier PostgreSQL database (such as **Supabase** or **Neon**):
-   - Set Environment Variable `DATABASE_URL` in Vercel to your Postgres connection string.
-   - Set Environment Variable `JWT_SECRET` to a random secret string.
-4. Set build command: `npx prisma generate && next build`.
-5. Deploy!
+```bash
+npm install
+# DATABASE_URL and JWT_SECRET in .env
+npx prisma db push
+npm run dev
+```

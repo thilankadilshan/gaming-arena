@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
-import { X, LogIn, UserPlus, AlertCircle, Loader2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { X, AlertCircle, Loader2 } from 'lucide-react';
+import { announceUser } from '@/lib/useUser';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -10,142 +11,82 @@ interface AuthModalProps {
   onSuccess?: (user: { id: string; username: string }) => void;
 }
 
-export default function AuthModal({
-  isOpen,
-  onClose,
-  defaultMode = 'login',
-  onSuccess,
-}: AuthModalProps) {
+export default function AuthModal({ isOpen, onClose, defaultMode = 'login', onSuccess }: AuthModalProps) {
   const [mode, setMode] = useState<'login' | 'register'>(defaultMode);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setLoading(true);
-
     try {
-      const endpoint = mode === 'login' ? '/api/auth/login' : '/api/auth/register';
-      const res = await fetch(endpoint, {
+      const res = await fetch(mode === 'login' ? '/api/auth/login' : '/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password }),
       });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Authentication failed');
-      }
-
-      if (onSuccess && data.user) {
-        onSuccess(data.user);
-      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || (mode === 'login' ? 'Wrong username or password.' : 'Could not create the account.'));
+      announceUser(data.user || null);
+      if (data.user) onSuccess?.(data.user);
       onClose();
-      window.location.reload();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'An unknown error occurred');
+      setError(err instanceof Error ? err.message : 'Something went wrong. Try again.');
     } finally {
       setLoading(false);
     }
   };
 
+  const input = 'w-full rounded-xl border border-line bg-ink px-4 py-3 text-sm text-cream placeholder:text-muted/50 focus:border-sun focus:outline-none';
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-sm rounded-2xl border border-slate-700 bg-[#141724] p-6 shadow-2xl">
-        <button
-          onClick={onClose}
-          className="absolute right-4 top-4 text-slate-400 hover:text-white transition-colors"
-          aria-label="Close Modal"
-        >
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onMouseDown={onClose}>
+      <div role="dialog" aria-modal="true" aria-labelledby="auth-title" className="relative w-full max-w-sm rounded-3xl border border-line bg-ink-2 p-7 shadow-2xl rise" onMouseDown={(e) => e.stopPropagation()}>
+        <button onClick={onClose} className="absolute right-5 top-5 text-muted hover:text-cream" aria-label="Close">
           <X className="h-5 w-5" />
         </button>
-
-        <div className="flex border-b border-slate-800 mb-5">
-          <button
-            onClick={() => { setMode('login'); setError(null); }}
-            className={`flex-1 pb-3 text-xs font-semibold tracking-wider transition-all flex items-center justify-center gap-1.5 ${
-              mode === 'login'
-                ? 'border-b-2 border-emerald-500 text-emerald-400'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <LogIn className="h-3.5 w-3.5" /> LOG IN
-          </button>
-          <button
-            onClick={() => { setMode('register'); setError(null); }}
-            className={`flex-1 pb-3 text-xs font-semibold tracking-wider transition-all flex items-center justify-center gap-1.5 ${
-              mode === 'register'
-                ? 'border-b-2 border-emerald-500 text-emerald-400'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <UserPlus className="h-3.5 w-3.5" /> SIGN UP
-          </button>
-        </div>
+        <h2 id="auth-title" className="font-display text-2xl font-bold">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h2>
+        <p className="mt-1.5 text-sm text-muted">{mode === 'login' ? 'Log in to save scores to the leaderboard.' : 'Pick a username. No email needed.'}</p>
 
         {error && (
-          <div className="mb-4 flex items-center gap-2 rounded-lg border border-red-500/40 bg-red-950/30 p-2.5 text-xs text-red-200">
-            <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
+          <div className="mt-5 flex items-start gap-2 rounded-xl border border-coral/40 bg-coral/10 p-3 text-sm text-cream">
+            <AlertCircle className="h-4 w-4 mt-0.5 shrink-0 text-coral" />
             <span>{error}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-3.5">
-          <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">
-              Username
-            </label>
-            <input
-              type="text"
-              required
-              minLength={3}
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="e.g. gamer_pro"
-              className="w-full rounded-lg border border-slate-700 bg-[#0b0d14] px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none transition-colors"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">
-              Password
-            </label>
-            <input
-              type="password"
-              required
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimum 6 characters"
-              className="w-full rounded-lg border border-slate-700 bg-[#0b0d14] px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none transition-colors"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full mt-2 rounded-lg bg-emerald-500 py-2.5 text-xs font-semibold text-black hover:bg-emerald-400 transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
-          >
-            {loading ? (
-              <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                {mode === 'login' ? 'Logging In...' : 'Signing Up...'}
-              </>
-            ) : mode === 'login' ? (
-              'Log In'
-            ) : (
-              'Create Account'
-            )}
+        <form onSubmit={submit} className="mt-6 space-y-4">
+          <label className="block">
+            <span className="block text-sm font-medium mb-1.5">Username</span>
+            <input className={input} required minLength={3} value={username} onChange={(e) => setUsername(e.target.value)} placeholder="e.g. pixelqueen" autoComplete="username" autoFocus />
+          </label>
+          <label className="block">
+            <span className="block text-sm font-medium mb-1.5">Password</span>
+            <input className={input} type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
+          </label>
+          <button type="submit" disabled={loading} className="btn-arcade w-full !mt-6 disabled:opacity-60">
+            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+            {mode === 'login' ? 'Log in' : 'Create account'}
           </button>
         </form>
 
-        <p className="mt-4 text-center text-[11px] text-slate-500">
-          Instant guest or player account. No email required.
+        <p className="mt-5 text-center text-sm text-muted">
+          {mode === 'login' ? 'New here? ' : 'Already have an account? '}
+          <button className="font-semibold text-sun hover:underline" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(null); }}>
+            {mode === 'login' ? 'Create an account' : 'Log in'}
+          </button>
         </p>
       </div>
     </div>
