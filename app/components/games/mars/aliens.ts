@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { pbr } from './textures';
 
 export type AlienKind = 'crawler' | 'stalker' | 'brute';
 
@@ -16,8 +17,13 @@ export const ALIEN_STATS: Record<AlienKind, { hp: number; speed: number; radius:
   brute: { hp: 900, speed: 2.5, radius: 1.6, damage: 28, points: 1000, range: 3.2 },
 };
 
-const skin = (color: string, emissive = '#000000', ei = 0) =>
-  new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.15, emissive, emissiveIntensity: ei });
+// wet, bumpy organic skin: cellular normal map + clearcoat sheen
+const skin = (color: string, emissive = '#000000', ei = 0) => {
+  const t = pbr('alien', 2, 2, { orm: false });
+  const m = new THREE.MeshPhysicalMaterial({ color, roughness: 0.5, metalness: 0.05, emissive, emissiveIntensity: ei, normalMap: t.normalMap, clearcoat: 0.6, clearcoatRoughness: 0.25 });
+  m.normalScale.set(0.8, 0.8);
+  return m;
+};
 
 function eye(r: number, color: string) {
   return new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 3.5 }));
@@ -26,7 +32,7 @@ function eye(r: number, color: string) {
 function limb(r1: number, r2: number, len: number, mat: THREE.Material) {
   // cylinder pivoting at its top
   const g = new THREE.Group();
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, len, 8), mat);
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, len, 14), mat);
   m.position.y = -len / 2;
   g.add(m);
   return { g, m };

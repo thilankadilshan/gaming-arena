@@ -5,6 +5,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { GameProps, useLatest } from '@/lib/games/engine';
 import { sfx, tone, noise } from '@/lib/games/sfx';
 import { buildWorld, heightAt, ARENA_R } from './mars/world';
@@ -52,6 +53,12 @@ export default function MissionMars({ demo, status, runId, onScore, onGameOver, 
     const camera = new THREE.PerspectiveCamera(72, 16 / 9, 0.08, 900);
     camera.rotation.order = 'YXZ';
     const weapon = buildWeapon();
+    // image-based lighting from the Mars sky, so metal, glass and wet alien skin reflect the world
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envRT = pmrem.fromScene(world.envScene, 0.035, 1, 2000);
+    pmrem.dispose();
+    scene.environment = envRT.texture;
+    weapon.scene.environment = envRT.texture;
     const camLight = new THREE.PointLight('#ffb050', 0, 14);
     scene.add(camLight);
     const sparks = new Particles(1200, 0.12, true);
@@ -207,9 +214,13 @@ export default function MissionMars({ demo, status, runId, onScore, onGameOver, 
       let mesh: THREE.Object3D;
       if (kind === 'ammo') {
         const g = new THREE.Group();
-        const b = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.32, 0.36), new THREE.MeshStandardMaterial({ color: '#4a4f3a', roughness: 0.6, metalness: 0.4 }));
-        const s = new THREE.Mesh(new THREE.BoxGeometry(0.57, 0.08, 0.38), new THREE.MeshStandardMaterial({ color: '#ffb020', emissive: '#ff8a00', emissiveIntensity: 2 }));
-        g.add(b); g.add(s); mesh = g;
+        // military ammo can with a glowing band so it still reads from far away
+        const can = new THREE.MeshStandardMaterial({ color: '#4d5236', roughness: 0.55, metalness: 0.6 });
+        const b = new THREE.Mesh(new RoundedBoxGeometry(0.55, 0.34, 0.3, 3, 0.04), can);
+        const lid = new THREE.Mesh(new RoundedBoxGeometry(0.58, 0.06, 0.33, 2, 0.02), can); lid.position.y = 0.18;
+        const handle = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.015, 6, 16, Math.PI), new THREE.MeshStandardMaterial({ color: '#2a2b2e', metalness: 0.9, roughness: 0.4 })); handle.position.y = 0.21;
+        const s = new THREE.Mesh(new THREE.BoxGeometry(0.565, 0.05, 0.31), new THREE.MeshStandardMaterial({ color: '#ffb020', emissive: '#ff8a00', emissiveIntensity: 2 })); s.position.y = -0.05;
+        g.add(b); g.add(lid); g.add(handle); g.add(s); mesh = g;
       } else {
         const g = new THREE.Group();
         const m = new THREE.MeshStandardMaterial({ color: '#6dff8a', emissive: '#30ff60', emissiveIntensity: 2.2 });
@@ -527,11 +538,12 @@ export default function MissionMars({ demo, status, runId, onScore, onGameOver, 
       W.flash.rotation.z = Math.random() * 6;
       W.flashLight.intensity = G.flashT > 0 ? 6 : 0;
       camLight.position.copy(camera.position); camLight.intensity = G.flashT > 0 ? 18 : 0;
-      const hip = new THREE.Vector3(0.19, -0.2, -0.46), adsPos = new THREE.Vector3(0, -0.081, -0.36);
+      const hip = new THREE.Vector3(0.2, -0.19, -0.45), adsPos = new THREE.Vector3(0, -0.081, -0.36);
       const rp = hip.lerp(adsPos, G.ads);
       const reloadK = G.reload > 0 ? Math.sin((1 - G.reload / RELOAD_T) * Math.PI) : 0;
       W.rig.position.set(rp.x + bobX * 0.6, rp.y + bobY * 0.6 - reloadK * 0.12, rp.z + G.recoil * 0.05);
-      W.rig.rotation.set(G.recoil * 0.06 + reloadK * 0.5, 0, reloadK * 0.4);
+      // at the hip the rifle is turned in a little so you see its side, like a real carry position
+      W.rig.rotation.set(G.recoil * 0.06 + reloadK * 0.5, (1 - G.ads) * 0.16, (1 - G.ads) * 0.05 + reloadK * 0.4);
       W.mag.position.y = -0.12 - reloadK * 0.25;
       W.ammoBar.scale.z = Math.max(0.02, G.ammo / MAG);
       W.rig.visible = P.alive;
@@ -579,8 +591,12 @@ export default function MissionMars({ demo, status, runId, onScore, onGameOver, 
       ro.disconnect();
       handlers.forEach(([t, n, f, o]) => t.removeEventListener(n, f, o));
       if (document.pointerLockElement === canvas) document.exitPointerLock();
-      scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh || (o as THREE.Points).isPoints) { m.geometry?.dispose(); const mat = m.material as THREE.Material | THREE.Material[]; (Array.isArray(mat) ? mat : [mat]).forEach((x) => { (x as THREE.MeshStandardMaterial).map?.dispose(); x?.dispose(); }); } });
-      weapon.scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } });
+      // free geometry, materials and every texture slot (PBR maps included)
+      const freeMat = (x: THREE.Material) => { if (!x) return; for (const v of Object.values(x)) if (v && (v as THREE.Texture).isTexture) (v as THREE.Texture).dispose(); x.dispose(); };
+      const free = (o: THREE.Object3D) => { const m = o as THREE.Mesh; if (m.isMesh || (o as THREE.Points).isPoints) { m.geometry?.dispose(); const mat = m.material as THREE.Material | THREE.Material[]; (Array.isArray(mat) ? mat : [mat]).forEach(freeMat); } };
+      scene.traverse(free);
+      weapon.scene.traverse(free);
+      envRT.dispose();
       composer?.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
@@ -651,7 +667,7 @@ export default function MissionMars({ demo, status, runId, onScore, onGameOver, 
         <div ref={hud.msg} className="mm-msg" />
         <div ref={hud.reload} className="mm-reload">Reloading</div>
         <div className="mm-health"><span className="mm-label">Health</span><span ref={hud.hpText} className="mm-hpnum">100</span><div className="mm-bar"><div ref={hud.hp} className="mm-fill" /></div></div>
-        <div className="mm-ammo"><span className="mm-label">M7 Pulse Rifle</span><div><span ref={hud.ammo} className="mm-mag">30</span><span className="mm-res"> / <span ref={hud.reserve}>240</span></span></div></div>
+        <div className="mm-ammo"><span className="mm-label">AK-47</span><div><span ref={hud.ammo} className="mm-mag">30</span><span className="mm-res"> / <span ref={hud.reserve}>240</span></span></div></div>
         {!demo && !touch && <div ref={hud.lock} className="mm-lock">Click to aim</div>}
       </div>
       {/* phone controls */}
