@@ -28,7 +28,7 @@ services:
     container_name: gaming_arena_web
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "3020:3000"
     environment:
       NODE_ENV: production
       DATABASE_URL: "postgresql://arena_user:arena_password@db:5432/arena_db?schema=public"

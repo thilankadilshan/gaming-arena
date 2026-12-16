@@ -4,6 +4,9 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { GAMES, GameMeta } from '@/lib/games/catalog';
 
+// which tiles span two columns on large screens, so the grid fills evenly
+const WIDE = new Set(['night-circuit', 'neon-runner', 'hyper-pong', 'snake', 'merge-2048', 'stackfall']);
+
 const GENRES = ['All', 'Racing', 'Arcade', 'Puzzle', 'Action', 'Shooter', 'Sports'] as const;
 
 function Tile({ g, featured, wide }: { g: GameMeta; featured?: boolean; wide?: boolean }) {
@@ -66,7 +69,7 @@ export default function GameLibrary() {
         </div>
       </div>
       <div className="grid gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-4 md:auto-rows-fr grid-flow-row-dense">
-        {list.map((g, i) => <Tile key={g.id} g={g} featured={genre === 'All' && i === 0} wide={genre === 'All' && i > 0 && (g.aspect > 1.2 || g.id === 'snake')} />)}
+        {list.map((g, i) => <Tile key={g.id} g={g} featured={genre === 'All' && i === 0} wide={genre === 'All' && i > 0 && WIDE.has(g.id)} />)}
       </div>
     </section>
   );

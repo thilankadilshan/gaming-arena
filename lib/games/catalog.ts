@@ -8,7 +8,8 @@ export type GameId =
   | 'hyper-pong'
   | 'highway-rush'
   | 'night-circuit'
-  | 'egg-to-heaven';
+  | 'egg-to-heaven'
+  | 'mission-mars';
 
 export interface GameMeta {
   id: GameId;
@@ -27,6 +28,29 @@ export interface GameMeta {
 }
 
 export const GAMES: GameMeta[] = [
+  {
+    id: 'mission-mars',
+    title: 'Mission Mars',
+    genre: 'Shooter',
+    tagline: 'Hold the outpost against the alien swarm.',
+    description:
+      'A 3D first-person shooter on Mars. Defend the Ares outpost with your pulse rifle as waves of crawlers, acid-spitting stalkers and armoured brutes pour out of the alien hives.',
+    color: '#FF6B2C',
+    colorSoft: '#3A160A',
+    controls: [
+      { keys: 'W A S D', action: 'Move' },
+      { keys: 'Mouse', action: 'Look' },
+      { keys: 'Left click', action: 'Shoot' },
+      { keys: 'Right click', action: 'Aim' },
+      { keys: 'R', action: 'Reload' },
+      { keys: 'Space', action: 'Jump' },
+      { keys: 'Shift', action: 'Sprint' },
+    ],
+    touch: 'Left thumb to move, drag on the right to look, buttons to shoot and reload',
+    maxScore: 10000000,
+    isNew: true,
+    aspect: 16 / 9,
+  },
   {
     id: 'night-circuit',
     title: 'Night Circuit',

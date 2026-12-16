@@ -50,7 +50,7 @@ COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 
 # Copy entrypoint script
 COPY --chown=nextjs:nodejs docker-entrypoint.sh ./
-RUN chmod +x docker-entrypoint.sh
+RUN tr -d '\r' < docker-entrypoint.sh > /tmp/entry.sh && mv /tmp/entry.sh docker-entrypoint.sh && chmod +x docker-entrypoint.sh && chown nextjs:nodejs docker-entrypoint.sh
 
 USER nextjs
 

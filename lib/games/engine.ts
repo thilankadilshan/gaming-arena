@@ -9,6 +9,7 @@ export interface GameProps {
   runId: number;
   onScore?: (score: number) => void;
   onGameOver?: (score: number, stats?: Record<string, number>) => void;
+  onRequestPause?: () => void;
 }
 
 /** Sets up a crisp, DPR-aware canvas with a fixed logical resolution. */
