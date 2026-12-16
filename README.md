@@ -49,7 +49,7 @@ public/covers/              cover images (screenshots of each game)
 ```bash
 docker compose up -d --build
 ```
-Open http://localhost:3000. The database schema is pushed on container start.
+Open http://localhost:3020. The database schema is pushed on container start.
 
 ## Run locally without Docker
 

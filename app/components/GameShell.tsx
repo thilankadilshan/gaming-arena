@@ -39,6 +39,8 @@ export default function GameShell({ meta }: { meta: GameMeta }) {
     stageRef.current?.focus();
   }, []);
 
+  const requestPause = useCallback(() => setStatus((s) => (s === 'playing' ? 'paused' : s)), []);
+
   const togglePause = useCallback(() => {
     setStatus((s) => (s === 'playing' ? 'paused' : s === 'paused' ? 'playing' : s));
   }, []);
@@ -222,7 +224,7 @@ export default function GameShell({ meta }: { meta: GameMeta }) {
           style={fs ? { background: `radial-gradient(ellipse at center, ${meta.colorSoft} 0%, #07050f 75%)` } : { boxShadow: `inset 0 1px 0 rgba(255,255,255,0.12), 0 40px 90px -40px ${meta.color}66`, maxWidth: wide ? '100%' : `max(340px, calc((100vh - 250px) * ${meta.aspect} + 28px))` }}
         >
           <div ref={stageRef} tabIndex={-1} className={fs ? 'fs-screen' : 'cabinet-screen'} style={fs ? { width: fit.w || undefined, height: fit.h || undefined } : undefined}>
-            <Game status={status} runId={runId} onScore={setScore} onGameOver={onGameOver} />
+            <Game status={status} runId={runId} onScore={setScore} onGameOver={onGameOver} onRequestPause={requestPause} />
 
             {fs && (
               <div className={`fs-hud ${hudMode === 'top' ? '' : hudMode === 'side' ? 'side' : 'side wide'}`}>

@@ -49,7 +49,7 @@ export function ScoreList({ game, limit = 10, refreshKey = 0, highlight }: { gam
 }
 
 export default function LeaderboardSection() {
-  const [game, setGame] = useState<GameId>('night-circuit');
+  const [game, setGame] = useState<GameId>('mission-mars');
   const meta = getGame(game)!;
   return (
     <section id="leaderboard" className="mx-auto max-w-7xl px-5 sm:px-8 pt-16 sm:pt-24 scroll-mt-20">
